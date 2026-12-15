@@ -514,7 +514,7 @@ describe("repository asset audit", () => {
   it("hard-fails a foreign architecture inside an extensionless fat Mach-O", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "asset-audit-fat-macho-"));
     try {
-      const executable = path.join(root, "Clawd");
+      const executable = path.join(root, "DSH");
       const fatMacho = fatMachoBuffer({
         magic: 0xcafebabe,
         endian: "be",
@@ -530,7 +530,7 @@ describe("repository asset audit", () => {
         packageRoot: root,
       });
       assert.deepStrictEqual(report.package.foreignNativeFiles, [{
-        packagePath: "Clawd",
+        packagePath: "DSH",
         detectedTargets: ["darwin-arm64", "darwin-x64"],
         expectedTarget: "darwin-x64",
       }]);

@@ -827,7 +827,7 @@ describe("settings tab split", () => {
     const row = () => general.core.state.mountedControls.generalSwitches
       .get("disableHardwareAcceleration").row;
     const restartButton = () => row().querySelectorAll("button")
-      .find((button) => button.textContent === "Restart Clawd") || null;
+      .find((button) => button.textContent === "Restart DSH") || null;
     assert.ok(general.getSwitch("disableHardwareAcceleration"));
     assert.strictEqual(restartButton(), null);
 
@@ -835,7 +835,7 @@ describe("settings tab split", () => {
     await general.settle();
     assert.ok(restartButton(), "a pending GPU change shows the restart button");
     assert.ok(row().querySelectorAll(".row-desc-extra")
-      .some((node) => node.textContent === "Not applied yet. Restart Clawd to switch."));
+      .some((node) => node.textContent === "Not applied yet. Restart DSH to switch."));
 
     restartButton().click();
     await general.settle();
@@ -1848,7 +1848,7 @@ describe("#1275: pet visibility settings", () => {
       await h.settle();
       const row = () => h.core.state.mountedControls.generalSwitches.get("petAlwaysOnTop").row;
       const restartButton = () => row().querySelectorAll("button")
-        .find((button) => button.textContent === "Restart Clawd") || null;
+        .find((button) => button.textContent === "Restart DSH") || null;
       assert.strictEqual(restartButton(), null);
       assert.strictEqual(row().querySelector(".row-desc").textContent,
         h.core.helpers.t("rowPetAlwaysOnTopDescMac"));
@@ -1901,11 +1901,11 @@ describe("#1275: pet visibility settings", () => {
     await h.settle();
     const row = () => h.core.state.mountedControls.generalSwitches.get("petAlwaysOnTop").row;
     assert.strictEqual(row().querySelector(".row-desc-extra"), null);
-    assert.ok(!row().querySelectorAll("button").some((button) => button.textContent === "Restart Clawd"));
+    assert.ok(!row().querySelectorAll("button").some((button) => button.textContent === "Restart DSH"));
     h.apply("petAlwaysOnTop", false);
     await h.settle();
     assert.strictEqual(row().querySelector(".row-desc-extra"), null);
-    assert.ok(!row().querySelectorAll("button").some((button) => button.textContent === "Restart Clawd"));
+    assert.ok(!row().querySelectorAll("button").some((button) => button.textContent === "Restart DSH"));
   });
 
   it("#1275: Windows uses the immediate-effect description with no restart prompt", async () => {

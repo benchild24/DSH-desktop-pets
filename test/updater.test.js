@@ -118,7 +118,7 @@ function makeDownloadError(statusCode, statusMessage) {
   // builder-util-runtime HttpExecutor.doDownload creates the real error before any file IO.
   executor.doDownload({
     hostname: "github.com",
-    path: "/example/clawd/releases/download/v1.0.0/Clawd.exe",
+    path: "/example/clawd/releases/download/v1.0.0/DSH.exe",
   }, { callback: (err) => { error = err; } }, 0);
   assert.ok(error instanceof Error);
   return error;
@@ -424,7 +424,7 @@ describe("Linux package update routing", () => {
       ...context,
     });
     const updater = initUpdater(ctx, makeDeps({
-      platform: "linux", resourcesPath: "/opt/Clawd/resources", env,
+      platform: "linux", resourcesPath: "/opt/DSH/resources", env,
       fsImpl: { existsSync: () => false, readFileSync: () => marker },
       shell: { openExternal: async (url) => { opened.push(url); if (openExternal) await openExternal(url); } },
       httpsGetImpl: makeLatestReleaseResponse({ tag_name: "v1.4.0", html_url: "https://untrusted.invalid" }),
@@ -441,7 +441,7 @@ describe("Linux package update routing", () => {
     assert.deepEqual(f.opened, ["https://apt.clawdondesk.com/"]);
     const available = f.bubbles.find((b) => b.mode === "available");
     assert.equal(available.actions[0].label, "Update with APT");
-    assert.match(available.message, /quit Clawd/);
+    assert.match(available.message, /quit DSH/);
     assert.equal(f.updater.getUpdateCheckSnapshot().state, "available");
     assert.equal(f.updater.getPendingUpdateVersion(), "v1.4.0");
     assert.equal(f.updater.getUpdateMenuItem().enabled, true);
@@ -494,7 +494,7 @@ describe("Linux package update routing", () => {
     };
     const updater = initUpdater(makeCtx({ showUpdateBubble: async () => "primary" }), makeDeps({
       platform: "linux", resourcesPath: "/tmp/.mount_Clawd/resources",
-      env: { APPIMAGE: "/home/me/Clawd.AppImage", APPDIR: "/tmp/.mount_Clawd" },
+      env: { APPIMAGE: "/home/me/DSH.AppImage", APPDIR: "/tmp/.mount_Clawd" },
       fsImpl: { existsSync: () => false, readFileSync: () => "deb" },
       autoUpdaterFactory: (options) => { selected.push(options.format); return autoUpdater; },
       httpsGetImpl: makeLatestReleaseResponse({ tag_name: "v1.4.0" }),
@@ -1305,7 +1305,7 @@ describe("updater visual flow", () => {
     assert.deepStrictEqual(bubbles.map((bubble) => bubble.mode), ["checking", "available", "ready"]);
     assert.match(bubbles[1].title, /ARM64/);
     assert.match(bubbles[1].message, /native Windows ARM64 installer/i);
-    assert.match(bubbles[1].message, /Clawd v0\.6\.1/);
+    assert.match(bubbles[1].message, /DSH v0\.6\.1/);
     assert.doesNotMatch(bubbles[1].message, /vv0\.6\.1/);
     assert.strictEqual(openedUrls[0], "https://example.invalid/arm64.exe");
     assert.strictEqual(autoUpdateChecks, 0);
@@ -1900,7 +1900,7 @@ describe("updater visual flow", () => {
     assert.strictEqual(quitAndInstallCalls, 0);
     assert.strictEqual(autoUpdater.autoInstallOnAppQuit, true);
     assert.strictEqual(updater.getUpdateCheckSnapshot().state, "ready");
-    assert.match(bubbles[0].message, /quit and reopen Clawd/i);
+    assert.match(bubbles[0].message, /quit and reopen DSH/i);
   });
 
   it("shows a visible error instead of up-to-date when macOS staging fails with 404", async () => {

@@ -228,10 +228,10 @@ test("settings-i18n.js distinguishes recovery, final port failure, and deploymen
   const code = fs.readFileSync(path.join(SRC_DIR, "settings-i18n.js"), "utf8");
   assert.match(code, /remoteSshErrForwardRetrying:\s*"The previous tunnel may still be releasing/);
   assert.match(code, /remoteSshErrForwardFailed:\s*"Remote port unavailable\.[^"]*Deploy \/ Repair Hooks/);
-  assert.match(code, /remoteSshErrSecureIdentityMissing:\s*"Clawd's secure Remote SSH deployment identity[^"]*not SSH key authentication/);
+  assert.match(code, /remoteSshErrSecureIdentityMissing:\s*"DSH's secure Remote SSH deployment identity[^"]*not SSH key authentication/);
   assert.match(code, /remoteSshErrDeploymentRequired:\s*"This target is not ready to connect\.[^"]*Deploy \/ Repair Hooks/);
   assert.match(code, /remoteSshErrForwardRetrying:\s*"上一个隧道可能仍在释放远端端口/);
-  assert.match(code, /remoteSshErrSecureIdentityMissing:\s*"Clawd 的安全 Remote SSH 部署身份[^"]*不是 SSH 私钥认证失败/);
+  assert.match(code, /remoteSshErrSecureIdentityMissing:\s*"DSH 的安全 Remote SSH 部署身份[^"]*不是 SSH 私钥认证失败/);
 });
 
 test("settings-tab-remote-ssh.js exposes force revoke only through the dedicated IPC with two confirmations", () => {

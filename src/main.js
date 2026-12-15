@@ -3,6 +3,8 @@ const { maybeRunPackageKoffiSmoke } = require("./package-koffi-smoke");
 if (maybeRunPackageKoffiSmoke({ app, BrowserWindow })) {
   return;
 }
+// DSH: own data folder (%APPDATA%\DSH-desktop-pets), migrated from DSH Desktop Pets once.
+require("./dsh-user-data").setupDshUserData(app);
 // ── Linux/Wayland: relaunch under XWayland so the pet is draggable (issue #441) ──
 // Native Wayland ignores client-side window positioning and blocks global cursor
 // queries, so the pet spawns centered, can't be dragged, and has no tracking;
@@ -24,7 +26,7 @@ const _xwaylandRelaunch = planXWaylandRelaunch({
 });
 if (_xwaylandRelaunch) {
   console.log(
-    "Clawd: Linux — relaunching under XWayland (--ozone-platform=x11) " +
+    "DSH: Linux — relaunching under XWayland (--ozone-platform=x11) " +
     "(issue #441; override with CLAWD_OZONE_PLATFORM=wayland|x11|auto)"
   );
   process.env.CLAWD_OZONE_RELAUNCHED = "1";
@@ -53,7 +55,7 @@ if (_xwaylandRelaunch) {
   }
   if (_xwaylandChild && typeof _xwaylandChild.on === "function") {
     _xwaylandChild.on("error", (err) => {
-      console.error("Clawd: XWayland relaunch spawn error:", err && err.message ? err.message : err);
+      console.error("DSH: XWayland relaunch spawn error:", err && err.message ? err.message : err);
     });
   }
   if (_xwaylandChild && typeof _xwaylandChild.pid === "number") {
@@ -67,7 +69,7 @@ if (_xwaylandRelaunch) {
   // listener above also prevents async exec failures (ENOENT/EACCES) from
   // crashing this fallback path.
   delete process.env.CLAWD_OZONE_RELAUNCHED;
-  console.error("Clawd: XWayland relaunch failed; continuing under native Wayland (issue #441).");
+  console.error("DSH: XWayland relaunch failed; continuing under native Wayland (issue #441).");
 }
 
 const { clampTextScale, scaleWidth, scaleHeight, resolveTextScaleForKey } = require("./text-scale");
@@ -245,7 +247,7 @@ if (isWin) {
     const user32 = koffi.load("user32.dll");
     _allowSetForeground = user32.func("bool __stdcall AllowSetForegroundWindow(int dwProcessId)");
   } catch (err) {
-    console.warn("Clawd: koffi/AllowSetForegroundWindow not available:", err.message);
+    console.warn("DSH: koffi/AllowSetForegroundWindow not available:", err.message);
   }
 }
 
@@ -257,16 +259,16 @@ const { createMacFullscreenProbe } = require("./mac-fullscreen-detect");
 const _isForegroundFullscreen = isMac
   ? createMacFullscreenProbe({
     isMac,
-    onError: (err) => console.warn("Clawd: mac-fullscreen-detect not available:", err && err.message),
+    onError: (err) => console.warn("DSH: mac-fullscreen-detect not available:", err && err.message),
   })
   : createForegroundFullscreenProbe({
     isWin,
-    onError: (err) => console.warn("Clawd: win-fullscreen-detect not available:", err && err.message),
+    onError: (err) => console.warn("DSH: win-fullscreen-detect not available:", err && err.message),
   });
 const _hitWindowActivationRuntime = createHitWindowActivationRuntime({
   isWin,
   getHitWindow: () => hitWin,
-  onError: (err) => console.warn("Clawd: win-hit-window-activation failed:", err && err.message),
+  onError: (err) => console.warn("DSH: win-hit-window-activation failed:", err && err.message),
 });
 // Registered before any window exists so the sandboxed preloads can read the
 // config synchronously on their first load. Keeping it out of argv avoids the
@@ -282,7 +284,7 @@ const { createLinuxX11InputHint } = require("./linux-x11-input-hint");
 const _linuxX11InputHint = createLinuxX11InputHint({
   isLinuxX11: isLinux && app.commandLine.getSwitchValue("ozone-platform") === "x11",
   displayName: app.commandLine.getSwitchValue("display"),
-  onError: (err) => console.warn("Clawd: linux-x11-input-hint failed:", err && err.message),
+  onError: (err) => console.warn("DSH: linux-x11-input-hint failed:", err && err.message),
 });
 
 // ── Windows: DWM cloak inspection + un-cloak (#525 self-heal) ──
@@ -291,7 +293,7 @@ const _linuxX11InputHint = createLinuxX11InputHint({
 const { createCloakInspector } = require("./win-cloak-recovery");
 const _cloakInspector = createCloakInspector({
   isWin,
-  log: (line) => console.warn(`Clawd: ${line}`),
+  log: (line) => console.warn(`DSH: ${line}`),
 });
 
 // ── Windows: foreground Windows Terminal probe (server-side wt_hwnd sample,
@@ -303,19 +305,19 @@ const _cloakInspector = createCloakInspector({
 const { createForegroundWindowsTerminalProbe } = require("./win-foreground-terminal");
 const _captureForegroundWindowsTerminal = createForegroundWindowsTerminalProbe({
   isWin,
-  onError: (err) => console.warn("Clawd: win-foreground-terminal not available:", err && err.message),
+  onError: (err) => console.warn("DSH: win-foreground-terminal not available:", err && err.message),
 });
 
 // ── Windows: switch the dev console to UTF-8 ──
 //
-// `npm start` attaches Clawd to a parent PowerShell/cmd console. That
+// `npm start` attaches DSH to a parent PowerShell/cmd console. That
 // console defaults to the system codepage (CP936 on zh-CN), so any
 // Chinese string we console.log lands as mojibake — the strings are
 // already UTF-8 in memory (after the GBK stderr decode fix), but the
 // console interprets the bytes as GBK on the way out.
 //
 // SetConsoleOutputCP(65001) tells the attached console to interpret
-// stdout/stderr as UTF-8 while Clawd is running. Packaged builds run under
+// stdout/stderr as UTF-8 while DSH is running. Packaged builds run under
 // the Windows GUI subsystem with no console attached, so this call is a
 // no-op there.
 let _restoreConsoleOutputCP = null;
@@ -338,7 +340,7 @@ if (isWin) {
     }
   } catch (err) {
     // Best-effort — mojibake in dev console is annoying but not fatal.
-    console.warn("Clawd: SetConsoleOutputCP(65001) failed:", err && err.message);
+    console.warn("DSH: SetConsoleOutputCP(65001) failed:", err && err.message);
   }
 }
 
@@ -411,7 +413,7 @@ function _persistCodexAutoStartGate(enabled) {
 
 function _syncCodexAutoStartGate(snapshot, source) {
   if (_persistCodexAutoStartGate(_evaluateCodexAutoStartGate(snapshot))) return true;
-  console.warn(`Clawd: failed to sync Codex auto-start gate (${source})`);
+  console.warn(`DSH: failed to sync Codex auto-start gate (${source})`);
   return false;
 }
 
@@ -707,7 +709,7 @@ _settingsController.subscribeKey("agents", (_agents, snapshot) => {
   // A readable future-version prefs file may still change in memory for the
   // current process. An unreadable prefs file rejects mutations earlier in the
   // controller. In both locked cases, publishing ephemeral values would let a
-  // retained hook cold-launch Clawd against a different durable prefs truth.
+  // retained hook cold-launch DSH against a different durable prefs truth.
   if (_settingsController.isLocked()) return;
   _syncCodexAutoStartGate(snapshot, "settings");
 });
@@ -751,10 +753,10 @@ async function initializeRemoteSshInstallationIdentity() {
   }
   _remoteSshInstallationIdentity = Object.freeze(identity);
   if (identity.cloneRecoveryRequired) {
-    console.warn("Clawd remote-ssh: local installation identity changed; remote profiles require redeploy");
+    console.warn("DSH remote-ssh: local installation identity changed; remote profiles require redeploy");
   }
   if (!identity.strongStorage) {
-    console.warn(`Clawd remote-ssh: installation binding uses weak storage backend (${identity.storageBackend})`);
+    console.warn(`DSH remote-ssh: installation binding uses weak storage backend (${identity.storageBackend})`);
   }
   return identity;
 }
@@ -802,14 +804,14 @@ function hydrateSystemBackedSettings() {
   try {
     systemValue = !!_readSystemOpenAtLogin();
   } catch (err) {
-    console.warn("Clawd: failed to read system openAtLogin during hydration:", err && err.message);
+    console.warn("DSH: failed to read system openAtLogin during hydration:", err && err.message);
   }
   const result = _settingsController.hydrate({
     openAtLogin: systemValue,
     openAtLoginHydrated: true,
   });
   if (result && result.status === "error") {
-    console.warn("Clawd: openAtLogin hydration failed:", result.message);
+    console.warn("DSH: openAtLogin hydration failed:", result.message);
   }
 }
 
@@ -825,7 +827,7 @@ function hydrateFreshInstallLanguage() {
   try {
     detected = prefsModule.mapLocaleToLang(app.getLocale());
   } catch (err) {
-    console.warn("Clawd: failed to detect device locale for language:", err && err.message);
+    console.warn("DSH: failed to detect device locale for language:", err && err.message);
     return;
   }
   if (detected && detected !== _settingsController.get("lang")) {
@@ -1071,11 +1073,11 @@ officialThemeMain = createOfficialThemeMain({
 try {
   const removedOrphans = officialThemeMain.cleanupOrphans();
   if (removedOrphans.length > 0) {
-    console.log(`Clawd: cleared ${removedOrphans.length} stale official-theme artifact(s)`);
+    console.log(`DSH: cleared ${removedOrphans.length} stale official-theme artifact(s)`);
   }
   officialThemeMain.refreshInstalledScan();
 } catch (err) {
-  console.warn("Clawd: official theme startup cleanup failed:", err && err.message);
+  console.warn("DSH: official theme startup cleanup failed:", err && err.message);
 }
 
 // Lenient load so a missing/corrupt user-selected theme can't brick boot.
@@ -1108,7 +1110,7 @@ if (codexPetMain.summaryHasActiveOrphan(_startupCodexPetSyncSummary, _requestedT
     themeOverrides: nextOverrides,
   });
   if (result && result.status === "error") {
-    console.warn("Clawd: Codex Pet active theme fallback hydrate failed:", result.message);
+    console.warn("DSH: Codex Pet active theme fallback hydrate failed:", result.message);
   }
   _startupCodexPetSyncSummary = codexPetMain.mergeSyncSummaries(
     _startupCodexPetSyncSummary,
@@ -1139,7 +1141,7 @@ if (_loadedStartupTheme._id !== _requestedThemeId || _loadedStartupTheme._varian
     themeVariant: nextVariantMap,
   });
   if (result && result.status === "error") {
-    console.warn("Clawd: theme hydrate after fallback failed:", result.message);
+    console.warn("DSH: theme hydrate after fallback failed:", result.message);
   }
 }
 
@@ -1541,14 +1543,14 @@ function applyTextScaleNow() {
       settingsWindowRuntime.applyTextScaleToWindow();
     }
   } catch (err) {
-    console.warn("Clawd: settings window text scale failed:", err && err.message);
+    console.warn("DSH: settings window text scale failed:", err && err.message);
   }
   try {
     if (_dashboard && typeof _dashboard.applyTextScaleToWindow === "function") {
       _dashboard.applyTextScaleToWindow();
     }
   } catch (err) {
-    console.warn("Clawd: dashboard text scale failed:", err && err.message);
+    console.warn("DSH: dashboard text scale failed:", err && err.message);
   }
   repositionAnchoredFloatingSurfaces();
 }
@@ -1945,6 +1947,25 @@ function playSound(name) {
   const url = themeRuntime.getSoundUrl(name);
   if (!url) return;
   lastSoundTime = now;
+  sendToRenderer("play-sound", { url, volume: soundVolume });
+}
+
+// DSH: a short cute sound on every click reaction (pop / pi-po / boing).
+// Own short cooldown so fast clicking does not stack sounds; respects the
+// Sound effects toggle and Do Not Disturb.
+const POKE_SOUND_FILES = ["dsh-poke-1.wav", "dsh-poke-2.wav", "dsh-poke-3.wav"];
+const POKE_SOUND_COOLDOWN_MS = 180;
+let lastPokeSoundAt = 0;
+let lastPokeSoundIndex = -1;
+function playPokeSound() {
+  if (soundMuted || doNotDisturb) return;
+  const now = Date.now();
+  if (now - lastPokeSoundAt < POKE_SOUND_COOLDOWN_MS) return;
+  lastPokeSoundAt = now;
+  let index = Math.floor(Math.random() * POKE_SOUND_FILES.length);
+  if (index === lastPokeSoundIndex) index = (index + 1) % POKE_SOUND_FILES.length;
+  lastPokeSoundIndex = index;
+  const url = pathToFileURL(path.join(__dirname, "..", "assets", "sounds", POKE_SOUND_FILES[index])).href;
   sendToRenderer("play-sound", { url, volume: soundVolume });
 }
 
@@ -2783,7 +2804,7 @@ const _kimiQuotaRuntime = createKimiQuotaRuntime({
 });
 _settingsController.subscribeKey("kimiQuotaCollectionEnabled", (enabled) => {
   void _kimiQuotaRuntime.onCollectionPreferenceChanged(enabled).catch((error) => {
-    console.warn("Clawd: Kimi quota preference reconciliation failed:", error && error.message);
+    console.warn("DSH: Kimi quota preference reconciliation failed:", error && error.message);
   });
 });
 _settingsController.subscribeKey("agents", (_agents, snapshot) => {
@@ -2806,7 +2827,7 @@ function disableDoNotDisturbAndObserveQuota() {
 
 // #1382: meeting mode drives the manual pet hide and DND. Its own restore
 // calls the raw setters below; the user-facing setters above end the meeting
-// first when the user shows the pet or wakes Clawd.
+// first when the user shows the pet or wakes DSH.
 const meetingMode = createMeetingModeController({
   hidePet: () => {
     prepManualPetVisibility();
@@ -2825,7 +2846,7 @@ const meetingMode = createMeetingModeController({
     buildTrayMenu();
     buildContextMenu();
   },
-  log: (message) => console.log(`Clawd: ${message}`),
+  log: (message) => console.log(`DSH: ${message}`),
 });
 
 function disableDoNotDisturb() {
@@ -2904,7 +2925,7 @@ function reconcilePowerSaveBlocker() {
       powerSaveBlockerId = null;
     }
   } catch (err) {
-    console.warn("Clawd: reconcilePowerSaveBlocker failed:", err);
+    console.warn("DSH: reconcilePowerSaveBlocker failed:", err);
   }
 }
 function releasePowerSaveBlocker() {
@@ -2949,6 +2970,15 @@ function syncKwinCursor(port) {
 }
 
 // ── Main tick — delegated to src/tick.js ──
+// ── Reaction learner: learns which idle beats the user likes (src/reaction-learner.js) ──
+let lastUserTypingAt = 0;
+let lastLearnerDragAt = 0;
+const _reactionLearner = require("./reaction-learner").createReactionLearner({
+  filePath: path.join(app.getPath("userData"), "reaction-learner.json"),
+  isBusy: () => Date.now() - lastUserTypingAt < 60_000,
+  log: (msg) => console.log("DSH learner:", msg),
+});
+
 const _tickCtx = {
   get theme() { return getActiveTheme(); },
   get win() { return win; },
@@ -2991,6 +3021,7 @@ const _tickCtx = {
   getVisualCursorPoint: _kwinCursor ? () => _kwinCursor.getPoint() : null,
   get roam() { return _roam; },
   get idleActivity() { return _idleActivity; },
+  get learner() { return _reactionLearner; },
 };
 const _tick = require("./tick")(_tickCtx);
 requestFastTick = (maxDelay) => _tick.scheduleSoon(maxDelay);
@@ -3164,7 +3195,7 @@ sendDashboardI18n = () => {
 // `will-quit` never arrives. Tear it down while the app is still deciding to
 // quit; the `will-quit` call stays as an idempotent backstop for a host created
 // after that point.
-// A review process still running after Clawd exits has no reader left, and its
+// A review process still running after DSH exits has no reader left, and its
 // verdict can no longer reach a permission decision. Stop it before the rest of
 // the quit path runs. Kept as its own listener so the quick-host teardown below
 // stays a single, directly testable line.
@@ -3186,7 +3217,7 @@ function buildTutorialAgentOnboardingState() {
   try {
     detection = detectAgentInstallations({ skipDefaultIntegrations: false }) || detection;
   } catch (err) {
-    console.warn("Clawd: tutorial agent detection failed:", err && err.message);
+    console.warn("DSH: tutorial agent detection failed:", err && err.message);
   }
   return bucketAgentsForTutorial({
     detectionAgents: detection.agents,
@@ -3229,7 +3260,7 @@ function getTutorialHeroSrc() {
   try {
     _tutorialHeroSrcCache = pathToFileURL(path.join(__dirname, "..", "assets", "icon.png")).href;
   } catch (err) {
-    console.warn("Clawd: failed to resolve tutorial icon:", err && err.message);
+    console.warn("DSH: failed to resolve tutorial icon:", err && err.message);
     _tutorialHeroSrcCache = "";
   }
   return _tutorialHeroSrcCache;
@@ -3244,7 +3275,7 @@ function getTutorialDoneHeroSvg() {
       "utf8"
     );
   } catch (err) {
-    console.warn("Clawd: failed to read tutorial done hero:", err && err.message);
+    console.warn("DSH: failed to read tutorial done hero:", err && err.message);
     _tutorialDoneHeroSvgCache = "";
   }
   return _tutorialDoneHeroSvgCache;
@@ -3475,7 +3506,7 @@ const _serverCtx = {
         content: translate("claudeHookGuardNudgeBody"),
       });
     } catch (err) {
-      console.warn("Clawd: Claude hook guard balloon failed:", err && err.message);
+      console.warn("DSH: Claude hook guard balloon failed:", err && err.message);
     }
   },
 };
@@ -3521,7 +3552,7 @@ function enqueueMobilePreviewReconcile(snapshot = _settingsController.getSnapsho
 
   _mobilePreviewReconcileTail = _mobilePreviewReconcileTail
     .catch((err) => {
-      console.warn("Clawd: prior mobile preview reconcile failed:", err && err.message);
+      console.warn("DSH: prior mobile preview reconcile failed:", err && err.message);
     })
     .then(async () => {
       if (desired.revision !== _mobilePreviewReconcileRevision) return;
@@ -3537,7 +3568,7 @@ function enqueueMobilePreviewReconcile(snapshot = _settingsController.getSnapsho
       await startMobilePreviewServerSafely(server, {
         source: "settings-reconcile",
         onError: (err) => console.warn(
-          "Clawd mobile preview: start failed:",
+          "DSH mobile preview: start failed:",
           err && err.message ? err.message : err,
         ),
       });
@@ -3550,7 +3581,7 @@ function enqueueMobilePreviewReconcile(snapshot = _settingsController.getSnapsho
       }
     })
     .catch((err) => {
-      console.warn("Clawd: mobile preview reconcile failed:", err && err.message);
+      console.warn("DSH: mobile preview reconcile failed:", err && err.message);
     });
 
   // Synchronous facade: settings-effect-router must never receive a rejecting
@@ -4707,9 +4738,9 @@ async function initTelegramMigrationController() {
           return true;
         }
       } catch (err) {
-        console.warn("Clawd: Telegram migration nudge failed:", err && err.message);
+        console.warn("DSH: Telegram migration nudge failed:", err && err.message);
       }
-      console.warn(`Clawd: ${body}`);
+      console.warn(`DSH: ${body}`);
       return false;
     },
     openSettings: () => settingsWindowRuntime.open(),
@@ -4741,7 +4772,7 @@ function startDiscordPresence() {
         try { sessionLog(`[discord-presence] ${level}: ${msg}`); } catch {}
         // Surface warnings (e.g. wrong App ID) on the house channel; the debug
         // log alone is invisible to an ordinary user.
-        if (level === "warn") { try { console.warn(`Clawd: discord presence: ${msg}`); } catch {} }
+        if (level === "warn") { try { console.warn(`DSH: discord presence: ${msg}`); } catch {} }
       },
     });
   }
@@ -4960,8 +4991,23 @@ function startCompanionPets() {
   });
 }
 
+const DSH_PET_CHARACTER_IDS = ["dsh-whale", "dsh-claude", "dsh-gpt"];
 const _menuCtx = {
   companions: companionSettings,
+  // DSH: character switcher in the pet's right-click menu.
+  getPetCharacters: () => {
+    let all = [];
+    try { all = themeLoader.discoverThemes(); } catch { all = []; }
+    return DSH_PET_CHARACTER_IDS
+      .map((id) => all.find((th) => th.id === id))
+      .filter(Boolean)
+      .map((th) => ({ id: th.id, name: th.name }));
+  },
+  get activeThemeId() { const th = getActiveTheme(); return th && th._id; },
+  selectPetCharacter: (themeId) => {
+    Promise.resolve(_settingsController.applyCommand("setThemeSelection", { themeId }))
+      .catch((err) => console.warn("DSH: character switch failed:", err && err.message));
+  },
   get win() { return win; },
   get petAlwaysOnTop() { return getPetAlwaysOnTopEffective(); },
   get sessions() { return sessions; },
@@ -4992,7 +5038,7 @@ const _menuCtx = {
   set bubbleFollowPet(v) { _settingsController.applyUpdate("bubbleFollowPet", v); },
   get hideBubbles() { return getAllBubblesHidden(); },
   set hideBubbles(v) { _settingsController.applyCommand("setAllBubblesHidden", { hidden: !!v }).catch((err) => {
-    console.warn("Clawd: setAllBubblesHidden failed:", err && err.message);
+    console.warn("DSH: setAllBubblesHidden failed:", err && err.message);
   }); },
   get permissionAutomationMode() {
     return _settingsController.get("permissionAutomationMode") || "off";
@@ -5011,7 +5057,7 @@ const _menuCtx = {
       confirmed: options.confirmed === true,
       suppressFutureConfirmation: options.suppressFutureConfirmation === true,
     }).catch((err) => {
-      console.warn("Clawd: setPermissionAutomationMode failed:", err && err.message);
+      console.warn("DSH: setPermissionAutomationMode failed:", err && err.message);
       return { status: "error", message: err && err.message };
     });
   },
@@ -5338,9 +5384,9 @@ feishuApprovalMigrationNudge = createFeishuApprovalMigrationNudge({
         return true;
       }
     } catch (err) {
-      console.warn("Clawd: Feishu/Lark upgrade nudge failed:", err && err.message);
+      console.warn("DSH: Feishu/Lark upgrade nudge failed:", err && err.message);
     }
-    console.warn(`Clawd: ${body}`);
+    console.warn(`DSH: ${body}`);
     return false;
   },
   openSettings: () => settingsWindowRuntime.open(),
@@ -5449,7 +5495,7 @@ const {
 notifyUpdaterSilentExit = () => { try { updaterOnSilentModeExit(); } catch {} };
 
 // #329: react to the autoUpdateCheck toggle in real time so users see
-// the scheduler start/stop without restarting Clawd.
+// the scheduler start/stop without restarting DSH.
 try {
   _settingsController.subscribeKey("autoUpdateCheck", (value) => {
     try {
@@ -5502,7 +5548,7 @@ _remoteSshRuntime = createRemoteSshRuntime({
   getHookServerPort: () => getHookServerPort(),
   createProfileIngress: (options) => _server.openRemoteSshIngress(options),
   transportCoordinator: _remoteSshTransportCoordinator,
-  log: (...args) => console.warn("Clawd remote-ssh:", ...args),
+  log: (...args) => console.warn("DSH remote-ssh:", ...args),
 });
 const _remoteSshIpc = registerRemoteSshIpc({
   ipcMain,
@@ -5712,11 +5758,11 @@ registerSessionIpc({
     if (result && typeof result.then === "function") {
       result
         .then((r) => {
-          if (r && r.status === "error") console.warn("Clawd: failed to pin Session HUD:", r.message);
+          if (r && r.status === "error") console.warn("DSH: failed to pin Session HUD:", r.message);
         })
-        .catch((err) => console.warn("Clawd: failed to pin Session HUD:", err && err.message));
+        .catch((err) => console.warn("DSH: failed to pin Session HUD:", err && err.message));
     } else if (result && result.status === "error") {
-      console.warn("Clawd: failed to pin Session HUD:", result.message);
+      console.warn("DSH: failed to pin Session HUD:", result.message);
     }
   },
   getLanWsServer: () => _lanWss,
@@ -5848,8 +5894,30 @@ function createWindow() {
     getCurrentState: () => _state.getCurrentState(),
     getCurrentSvg: () => _state.getCurrentSvg(),
     sendToRenderer,
-    requestDragReaction,
-    requestClickReaction,
+    requestDragReaction: (direction) => {
+      // One drag can re-request its reaction on each direction change.
+      const t = Date.now();
+      if (t - lastLearnerDragAt > 2000) _reactionLearner.onDrag();
+      lastLearnerDragAt = t;
+      return requestDragReaction(direction);
+    },
+    requestClickReaction: (svg, duration) => {
+      playPokeSound();
+      const spam = _reactionLearner.onPoke();
+      const reactions = (getActiveTheme() || {}).reactions || {};
+      const entries = { pout: reactions.pout, love: reactions.love, shy: reactions.shy };
+      const files = {};
+      for (const [key, entry] of Object.entries(entries)) {
+        if (entry && typeof entry.file === "string") files[key] = entry.file;
+      }
+      const alt = _reactionLearner.chooseClickReaction(files, spam);
+      if (alt) {
+        const key = Object.keys(files).find((k) => files[k] === alt);
+        const altDuration = Number(entries[key].duration);
+        return requestClickReaction(alt, Number.isFinite(altDuration) && altDuration > 0 ? altDuration : duration);
+      }
+      return requestClickReaction(svg, duration);
+    },
     refreshIdleVisualAfterDrag,
     settleVisual: (event, payload) => {
       if (
@@ -5874,7 +5942,21 @@ function createWindow() {
     },
     setMouseOverPet: (value) => { mouseOverPet = !!value; },
     cancelRoam: () => _roam.cancelRoam(),
-    startGravityFall: (onEnd, intentional) => _gravity.release(onEnd, intentional),
+    startGravityFall: (onEnd, intentional) => _gravity.release((landed, landing) => {
+      if (typeof onEnd === "function") onEnd(landed, landing);
+      // A hard landing (thrown or dropped from high up) is remembered, and a
+      // theme with a dizzy state shows it.
+      if (landed && landing && landing.intensity >= 0.6) {
+        _reactionLearner.onHardLanding();
+        const theme = getActiveTheme();
+        const hasDizzy = !!(theme && theme.states && Array.isArray(theme.states.dizzy) && theme.states.dizzy.length);
+        if (hasDizzy) {
+          setTimeout(() => {
+            if (_state.getCurrentState() === "idle" && !petWindowRuntime.isDragLocked()) setState("dizzy");
+          }, 350);
+        }
+      }
+    }, intentional),
     beginGravityDrag: () => _gravity.beginDrag(),
     recordGravityDragSample: () => _gravity.recordDragSample(),
     endGravityPress: () => _gravity.endPress(),
@@ -5912,7 +5994,7 @@ function createWindow() {
     },
     statPath: (p) => fs.promises.stat(p),
     openTerminalAt: (dir) => openTerminalAt(dir),
-    dropLog: (message) => console.log(`Clawd: ${message}`),
+    dropLog: (message) => console.log(`DSH: ${message}`),
   });
 
   registerPermissionIpc({
@@ -5965,7 +6047,7 @@ function createWindow() {
     // main.sqlite; reconcile them against the native database once on launch.
     try { agentRuntime?.sweepQoderDesktopSessions?.(); } catch {}
     void _remoteSshIpc.connectOnLaunchProfiles().catch((err) => {
-      console.warn("Clawd remote-ssh: connect-on-launch failed:", err && err.message);
+      console.warn("DSH remote-ssh: connect-on-launch failed:", err && err.message);
     });
   }).catch(() => {});
   enqueueMobilePreviewReconcile(_settingsController.getSnapshot());
@@ -6254,6 +6336,9 @@ const _gravity = require("./gravity")(_roamCtx, {
   enabled: _settingsController.get("gravity") === true,
   // A throw spins the drawing in the pet window.
   setRotation: (degrees) => sendToRenderer("gravity-rotation", degrees),
+  // DSH: dragging puts her down where she is; only a quick fling drops her.
+  throwOnly: true,
+  throwMinVelocity: 900,
 });
 // #810: resolve the fence's initial status right away so the first roam
 // round doesn't have to hold on an UNKNOWN state (get() === null) when a
@@ -6271,14 +6356,14 @@ try {
     _roam.setConstrainAxis(value === true);
   });
 } catch (err) {
-  console.warn("Clawd: freeRoam subscribeKey failed:", err && err.message);
+  console.warn("DSH: freeRoam subscribeKey failed:", err && err.message);
 }
 try {
   _settingsController.subscribeKey("gravity", (value) => {
     _gravity.setEnabled(value === true);
   });
 } catch (err) {
-  console.warn("Clawd: gravity subscribeKey failed:", err && err.message);
+  console.warn("DSH: gravity subscribeKey failed:", err && err.message);
 }
 
 // ── Idle activities — decorative state beats while no agent is active (#1252) ──
@@ -6319,6 +6404,7 @@ const _idleActivity = require("./idle-activity").createIdleActivityController({
   restoreIdleVisual: () => _tick.restoreIdleVisual(),
   isVisualGenerationCurrent,
   sendToRenderer,
+  learner: _reactionLearner,
 });
 _idleActivity.setEnabled(_settingsController.get("idleActivities") === true);
 _idleActivity.setFrequency(_settingsController.get("idleActivityFrequency"));
@@ -6330,8 +6416,82 @@ try {
     _idleActivity.setFrequency(value);
   });
 } catch (err) {
-  console.warn("Clawd: idleActivity subscribeKey failed:", err && err.message);
+  console.warn("DSH: idleActivity subscribeKey failed:", err && err.message);
 }
+
+// ── Type along: while the user types and the pet is idle, show the theme's
+// reactions.userTyping visual (src/user-typing.js; Windows only). Themes that
+// do not declare it are unaffected. Typing also counts as presence, so the
+// pet does not fall asleep under a user who types without touching the mouse.
+let _userTypingGeneration = null;
+function resolveUserTypingFile() {
+  const theme = getActiveTheme();
+  const entry = theme && theme.reactions && theme.reactions.userTyping;
+  return entry && typeof entry.file === "string" && entry.file ? entry.file : null;
+}
+function canPlayUserTyping() {
+  if (!win || win.isDestroyed()) return false;
+  if (doNotDisturb || menuOpen) return false;
+  if (petWindowRuntime.isDragLocked()) return false;
+  if (_mini.getMiniMode() || _mini.getMiniTransitioning()) return false;
+  if (_perm.hasVisiblePermissionBubbles()) return false;
+  if (petWindowRuntime.isPetEffectivelyHidden()) return false;
+  if (_state.isSettingsPreviewVisual()) return false;
+  return _state.getCurrentState() === "idle";
+}
+// DSH: typing is presence — it wakes a pet that fell asleep under a still
+// mouse (never one put to sleep by Do Not Disturb).
+const USER_TYPING_WAKE_STATES = new Set(["sleeping", "dozing", "collapsing", "yawning"]);
+function wakeForUserTyping() {
+  if (doNotDisturb || !win || win.isDestroyed()) return false;
+  if (!USER_TYPING_WAKE_STATES.has(_state.getCurrentState())) return false;
+  try {
+    _state.stopWakePoll();
+    _state.wakeFromDoze();
+  } catch (err) {
+    console.warn("DSH: wake on typing failed:", err && err.message);
+  }
+  return true;
+}
+function startUserTypingVisual() {
+  if (_userTypingGeneration != null && isVisualGenerationCurrent(_userTypingGeneration)) return;
+  _userTypingGeneration = null;
+  const file = resolveUserTypingFile();
+  if (!file || !canPlayUserTyping()) return;
+  if (_idleActivity.isAnimating()) _idleActivity.cancel();
+  const request = sendToRenderer("state-change", "idle", file);
+  _userTypingGeneration = request && Number.isSafeInteger(request.visualGeneration)
+    ? request.visualGeneration
+    : null;
+}
+const _userTyping = require("./user-typing").createUserTypingDetector({
+  getCursor: () => {
+    try { return screen.getCursorScreenPoint(); } catch { return null; }
+  },
+  onStart: () => {
+    lastUserTypingAt = Date.now();
+    if (_tick) _tick.resetIdleTimer();
+    wakeForUserTyping();
+    startUserTypingVisual();
+  },
+  onActive: () => {
+    lastUserTypingAt = Date.now();
+    if (_tick) _tick.resetIdleTimer();
+    // Still typing: catch up once she is idle again (woken up, a reaction or
+    // an agent state just ended).
+    if (wakeForUserTyping()) return;
+    startUserTypingVisual();
+  },
+  onStop: () => {
+    const generation = _userTypingGeneration;
+    _userTypingGeneration = null;
+    if (generation != null && _state.getCurrentState() === "idle" && isVisualGenerationCurrent(generation)) {
+      _tick.restoreIdleVisual();
+    }
+  },
+});
+_userTyping.start();
+app.on("will-quit", () => _userTyping.stop());
 
 // Convenience getters for mini state (used throughout main.js)
 Object.defineProperties(this || {}, {}); // no-op placeholder
@@ -6357,7 +6517,7 @@ function installTerminalFocusExtension() {
   extSrc = extSrc.replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 
   if (!fs.existsSync(extSrc)) {
-    console.log("Clawd: terminal-focus extension source not found, skipping auto-install");
+    console.log("DSH: terminal-focus extension source not found, skipping auto-install");
     return;
   }
 
@@ -6380,13 +6540,13 @@ function installTerminalFocusExtension() {
         fs.copyFileSync(path.join(extSrc, file), path.join(dest, file));
       }
       installed++;
-      console.log(`Clawd: installed terminal-focus extension to ${dest}`);
+      console.log(`DSH: installed terminal-focus extension to ${dest}`);
     } catch (err) {
-      console.warn(`Clawd: failed to install extension to ${dest}:`, err.message);
+      console.warn(`DSH: failed to install extension to ${dest}:`, err.message);
     }
   }
   if (installed > 0) {
-    console.log(`Clawd: terminal-focus extension installed to ${installed} editor(s). Restart VS Code/Cursor to activate.`);
+    console.log(`DSH: terminal-focus extension installed to ${installed} editor(s). Restart VS Code/Cursor to activate.`);
   }
 }
 
@@ -6400,7 +6560,7 @@ const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   if (process.argv.includes(REGISTER_PROTOCOL_DEV_ARG)) {
     const protocolRegistered = codexPetMain.registerProtocolClient();
-    console.log(`Clawd: clawd:// dev protocol registration ${protocolRegistered ? "succeeded" : "failed"}`);
+    console.log(`DSH: clawd:// dev protocol registration ${protocolRegistered ? "succeeded" : "failed"}`);
   }
   // Another instance is already running — quit silently
   app.quit();
@@ -6474,9 +6634,9 @@ if (!gotTheLock) {
         });
       }
     } catch (err) {
-      console.warn("Clawd: Codex hook balloon failed:", err && err.message);
+      console.warn("DSH: Codex hook balloon failed:", err && err.message);
     }
-    console.warn(`Clawd: Codex official hook needs attention (${verdict.signature}): ${verdict.detailText || ""}`);
+    console.warn(`DSH: Codex official hook needs attention (${verdict.signature}): ${verdict.detailText || ""}`);
   }
 
   function maybeNudgeCodexHookHealth() {
@@ -6494,7 +6654,7 @@ if (!gotTheLock) {
       }
       if (decision.shouldNotify) fireCodexHookNudge(verdict);
     } catch (err) {
-      console.warn("Clawd: Codex hook health nudge failed:", err && err.message);
+      console.warn("DSH: Codex hook health nudge failed:", err && err.message);
     }
   }
 
@@ -6525,9 +6685,9 @@ if (!gotTheLock) {
         return true;
       }
     } catch (err) {
-      console.warn("Clawd: preferences authority nudge failed:", err && err.message);
+      console.warn("DSH: preferences authority nudge failed:", err && err.message);
     }
-    console.warn(`Clawd: ${body}`);
+    console.warn(`DSH: ${body}`);
     return false;
   }
 
@@ -6539,7 +6699,7 @@ if (!gotTheLock) {
     require("./linux-x11-cursor").installLinuxX11CursorFallback(screen, {
       isLinuxX11: isLinux && app.commandLine.getSwitchValue("ozone-platform") === "x11",
       displayName: app.commandLine.getSwitchValue("display"),
-      onError: (err) => console.warn("Clawd: linux-x11-cursor failed:", err && err.message),
+      onError: (err) => console.warn("DSH: linux-x11-cursor failed:", err && err.message),
     });
 
     // Older macOS and development builds retain the padded runtime icon from
@@ -6559,7 +6719,7 @@ if (!gotTheLock) {
 
     const protocolRegistered = codexPetMain.registerProtocolClient();
     if (process.argv.includes(REGISTER_PROTOCOL_DEV_ARG)) {
-      console.log(`Clawd: clawd:// dev protocol registration ${protocolRegistered ? "succeeded" : "failed"}`);
+      console.log(`DSH: clawd:// dev protocol registration ${protocolRegistered ? "succeeded" : "failed"}`);
       app.quit();
       return;
     }
@@ -6572,7 +6732,7 @@ if (!gotTheLock) {
     // so the very first menu/tray render is already in the user's language.
     hydrateFreshInstallLanguage();
     // Remote SSH installation identity is intentionally lazy. Loading it uses
-    // macOS Keychain through safeStorage, so ordinary Clawd startup must not
+    // macOS Keychain through safeStorage, so ordinary DSH startup must not
     // request credential access when no Remote SSH action is being performed.
     // Explicit Remote SSH status/actions and connect-on-launch profiles load it
     // through the single-flight provider injected into remote-ssh-ipc above.
@@ -6585,16 +6745,16 @@ if (!gotTheLock) {
       filePath: path.join(app.getPath("userData"), "windows-process-chain-shadow.log"),
     });
     const telegramMigrationInit = initTelegramMigrationController().catch((err) => {
-      console.warn("Clawd: migration controller init failed:", err && err.message);
+      console.warn("DSH: migration controller init failed:", err && err.message);
       return null;
     });
     try { syncDiscordPresence("startup"); }
-    catch (err) { console.warn("Clawd: discord presence startup failed:", err && err.message); }
+    catch (err) { console.warn("DSH: discord presence startup failed:", err && err.message); }
     queueFeishuApprovalSync("startup");
     startCompanionPets();
     createWindow();
     try { recapRuntime.start(); }
-    catch (err) { console.warn("Clawd: local recap startup failed:", err && err.code ? err.code : "storage-error"); }
+    catch (err) { console.warn("DSH: local recap startup failed:", err && err.code ? err.code : "storage-error"); }
     companionPets.sync();
     // nativeTheme reads are only used to pick an appearance, so subscribing
     // after the pet window exists keeps startup free of extra reloads. The
@@ -6609,10 +6769,10 @@ if (!gotTheLock) {
     // Kimi remains manual-only, and DeepSeek waits for its first scheduled
     // poll before decrypting the key or making a balance request.
     void _kimiQuotaRuntime.initialize().catch((err) => {
-      console.warn("Clawd: Kimi quota startup reconciliation failed:", err && err.message);
+      console.warn("DSH: Kimi quota startup reconciliation failed:", err && err.message);
     });
     void _deepseekBalanceRuntime.initialize().catch(() => {
-      console.warn("Clawd: DeepSeek balance startup reconciliation failed");
+      console.warn("DSH: DeepSeek balance startup reconciliation failed");
     });
     powerMonitor.on("suspend", () => _deepseekBalanceRuntime.suspend());
     powerMonitor.on("resume", () => _deepseekBalanceRuntime.resume());
@@ -6624,7 +6784,7 @@ if (!gotTheLock) {
       if (!controller || !telegramMigrationNudge) return;
       return telegramMigrationNudge.sync({ allowNotify: true });
     }).catch((err) => {
-      console.warn("Clawd: Telegram migration startup nudge failed:", err && err.message);
+      console.warn("DSH: Telegram migration startup nudge failed:", err && err.message);
     });
     holidayAccessoryRuntime.start();
     // WSL agent detection is NOT started here: scanning runs a command inside
@@ -6643,7 +6803,7 @@ if (!gotTheLock) {
       },
       log: sessionLog,
       onError: (err) => safeConsoleError(
-        "Clawd: system wake recovery failed:",
+        "DSH: system wake recovery failed:",
         err && err.message ? err.message : err
       ),
     });
@@ -6687,11 +6847,11 @@ if (!gotTheLock) {
     try {
       if (!_settingsController.get("tutorialSeen")) _tutorial.open();
     } catch (err) {
-      console.warn("Clawd: failed to open first-run tutorial:", err && err.message);
+      console.warn("DSH: failed to open first-run tutorial:", err && err.message);
     }
     codexPetMain.enqueueImportUrlsFromArgv(process.argv);
     codexPetMain.flushPendingImportUrls().catch((err) => {
-      console.warn("Clawd: Codex Pet import queue failed:", err && err.message);
+      console.warn("DSH: Codex Pet import queue failed:", err && err.message);
     });
 
     // Register persistent global shortcuts from the validated prefs snapshot.
@@ -6710,7 +6870,7 @@ if (!gotTheLock) {
 
     // Auto-install VS Code/Cursor terminal-focus extension
     try { installTerminalFocusExtension(); } catch (err) {
-      console.warn("Clawd: failed to auto-install terminal-focus extension:", err.message);
+      console.warn("DSH: failed to auto-install terminal-focus extension:", err.message);
     }
 
     // Auto-updater: setup event handlers (user triggers check via tray menu)

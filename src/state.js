@@ -5038,7 +5038,7 @@ return {
   enableDoNotDisturb, disableDoNotDisturb, applyDndSleepState,
   // Read-only, unmerged account windows for source-specific alert deduplication.
   getAccountQuotaSnapshot: () => accountQuota.snapshot({ mergeSources: false }),
-  startStaleCleanup, stopStaleCleanup, startWakePoll, stopWakePoll,
+  startStaleCleanup, stopStaleCleanup, startWakePoll, stopWakePoll, wakeFromDoze,
   cancelThemeVisualTimers,
   getSvgOverride, getPetPresentationSessions, getCompanionPresentationSessions, refreshPetPresentation, cleanStaleSessions, startStartupRecovery, endStartupRecovery, refreshTheme,
   detectRunningAgentProcesses, buildSessionSnapshot,

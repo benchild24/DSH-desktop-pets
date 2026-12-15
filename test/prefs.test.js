@@ -106,7 +106,7 @@ describe("prefs.getDefaults", () => {
     assert.strictEqual(d.freeRoam, false);
     assert.strictEqual(d.roamConstrainAxis, false);
     // Gravity is opt-in: a released pet stays where it is until turned on.
-    assert.strictEqual(d.gravity, false);
+    assert.strictEqual(d.gravity, true);
     // #1252: idle activities are opt-in and default to the medium cadence.
     assert.strictEqual(d.idleActivities, false);
     assert.strictEqual(d.idleActivityFrequency, "medium");
@@ -378,7 +378,7 @@ describe("prefs.validate", () => {
     assert.strictEqual(v.disableMiniMode, false);
     assert.strictEqual(v.freeRoam, false);
     assert.strictEqual(v.roamConstrainAxis, false);
-    assert.strictEqual(v.gravity, false);
+    assert.strictEqual(v.gravity, true);
     assert.strictEqual(v.idleActivities, false);
     assert.strictEqual(v.idleActivityFrequency, "medium");
     assert.strictEqual(v.savedPixelWidth, 0);
@@ -2695,7 +2695,6 @@ describe("idle behavior file normalization", () => {
     fs.writeFileSync(file, JSON.stringify({ version: prefs.CURRENT_VERSION, freeRoam: true }));
     const snapshot = prefs.load(file).snapshot;
     assert.strictEqual(snapshot.freeRoam, true);
-    assert.strictEqual(snapshot.idleActivities, prefs.getDefaults().idleActivities);
     assert.strictEqual(snapshot.idleActivities, false);
   });
 });

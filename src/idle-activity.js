@@ -91,6 +91,9 @@ function createIdleActivityController(options = {}) {
   const isVisualGenerationCurrent = options.isVisualGenerationCurrent || (() => true);
   const sendToRenderer = options.sendToRenderer || (() => {});
   const random = typeof options.random === "function" ? options.random : Math.random;
+  // Optional reaction learner (src/reaction-learner.js): when present and the
+  // theme ships idleAnimations, beats come from that pool, chosen by it.
+  const learner = options.learner || null;
   const now = typeof options.now === "function" ? options.now : Date.now;
   const setTimer = typeof options.setTimeout === "function" ? options.setTimeout : setTimeout;
   const clearTimer = typeof options.clearTimeout === "function" ? options.clearTimeout : clearTimeout;
@@ -131,8 +134,29 @@ function createIdleActivityController(options = {}) {
     if (enabled) schedule(false);
   }
 
+  function pickLearned(theme) {
+    if (!learner || !theme || !Array.isArray(theme.idleAnimations) || theme.idleAnimations.length === 0) return null;
+    const pool = theme.idleAnimations
+      .filter((entry) => entry && typeof entry.file === "string" && entry.file)
+      .map((entry) => ({ svg: entry.file, duration: entry.duration }));
+    const pick = learner.pick(pool);
+    if (!pick) return null;
+    const d = Number(pick.duration);
+    return {
+      state: "idle",
+      svg: pick.svg,
+      duration: Math.min(MAX_DURATION_MS, Math.max(MIN_DURATION_MS, Number.isFinite(d) && d > 0 ? d : DEFAULT_DURATION_MS)),
+    };
+  }
+
   function play() {
     const theme = getTheme();
+    const learned = pickLearned(theme);
+    if (learned) {
+      startAttempt(learned);
+      if (playing && playing.svg === learned.svg) learner.notePlayed(learned.svg);
+      return;
+    }
     const states = listIdleActivityStates(theme);
     if (states.length === 0) {
       nextAt = now() + RETRY_MS;
@@ -144,10 +168,14 @@ function createIdleActivityController(options = {}) {
       nextAt = now() + RETRY_MS;
       return;
     }
+    startAttempt({ state: state.state, svg, duration: pickDuration(theme, state.state, random) });
+  }
+
+  function startAttempt(spec) {
     const attempt = {
-      state: state.state,
-      svg,
-      duration: pickDuration(theme, state.state, random),
+      state: spec.state,
+      svg: spec.svg,
+      duration: spec.duration,
       visualGeneration: null,
       committed: false,
     };
@@ -169,7 +197,7 @@ function createIdleActivityController(options = {}) {
       attempt.committed = true;
       restoreTimer = setTimer(finish, attempt.duration);
     };
-    const request = sendToRenderer("state-change", "idle", svg, { onLogicalSettlement });
+    const request = sendToRenderer("state-change", "idle", attempt.svg, { onLogicalSettlement });
     const visualGeneration = request && request.visualGeneration;
     if (!Number.isSafeInteger(visualGeneration)) {
       abandon();

@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "name": "Claude 娘",
+  "author": "CrossPet (lokicorvus) art, aboutme-pets (hunmer) animation",
+  "version": "1.0.0",
+  "description": "Claude 娘. Art CC BY-NC-SA 4.0, non-commercial; see LICENSE-assets.md.",
+  "customization": {
+    "petTint": false
+  },
+  "viewBox": {
+    "x": 0,
+    "y": 0,
+    "width": 480,
+    "height": 360
+  },
+  "layout": {
+    "contentBox": {
+      "x": 110,
+      "y": 34,
+      "width": 265,
+      "height": 290
+    },
+    "centerX": 243,
+    "baselineY": 322,
+    "visibleHeightRatio": 0.6,
+    "baselineBottomRatio": 0.05
+  },
+  "eyeTracking": {
+    "enabled": false,
+    "states": []
+  },
+  "roamFlipAssets": true,
+  "sleepSequence": {
+    "mode": "direct"
+  },
+  "states": {
+    "idle": [
+      "claude-idle.webp"
+    ],
+    "thinking": [
+      "claude-thinking.webp"
+    ],
+    "working": [
+      "claude-working.webp"
+    ],
+    "juggling": [
+      "claude-juggling.webp"
+    ],
+    "attention": [
+      "claude-happy.webp"
+    ],
+    "error": [
+      "claude-error.webp"
+    ],
+    "notification": [
+      "claude-wave.webp"
+    ],
+    "sweeping": {
+      "fallbackTo": "working"
+    },
+    "carrying": {
+      "fallbackTo": "working"
+    },
+    "sleeping": [
+      "claude-sleeping.webp"
+    ],
+    "roam": [
+      "claude-walk.webp"
+    ],
+    "dizzy": [
+      "claude-dizzy.webp"
+    ]
+  },
+  "workingTiers": [
+    {
+      "minSessions": 3,
+      "file": "claude-sorting.webp"
+    },
+    {
+      "minSessions": 2,
+      "file": "claude-busy.webp"
+    },
+    {
+      "minSessions": 1,
+      "file": "claude-working.webp"
+    }
+  ],
+  "jugglingTiers": [
+    {
+      "minSessions": 2,
+      "file": "claude-sorting.webp"
+    },
+    {
+      "minSessions": 1,
+      "file": "claude-juggling.webp"
+    }
+  ],
+  "idleAnimations": [
+    {
+      "file": "claude-hum.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-lookaround.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-stretch.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-dance.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-yawn.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-cube.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-eat-token.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-cat.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-bubbles.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-bloom.webp",
+      "duration": 9000
+    },
+    {
+      "file": "claude-startled.webp",
+      "duration": 5000
+    }
+  ],
+  "displayHintMap": {
+    "clawd-working-building.svg": "claude-sorting.webp",
+    "clawd-working-typing.svg": "claude-working.webp",
+    "clawd-headphones-groove.svg": "claude-juggling.webp",
+    "clawd-working-juggling.svg": "claude-juggling.webp",
+    "clawd-working-conducting.svg": "claude-sorting.webp",
+    "clawd-working-thinking.svg": "claude-thinking.webp"
+  },
+  "timings": {
+    "minDisplay": {
+      "attention": 5000,
+      "error": 5000,
+      "notification": 5000,
+      "working": 1000,
+      "thinking": 1000,
+      "dizzy": 3000
+    },
+    "autoReturn": {
+      "attention": 5000,
+      "error": 5000,
+      "notification": 5000,
+      "dizzy": 3000
+    },
+    "mouseIdleTimeout": 20000,
+    "mouseSleepTimeout": 60000
+  },
+  "hitBoxes": {
+    "default": {
+      "x": 110,
+      "y": 34,
+      "w": 265,
+      "h": 290
+    },
+    "sleeping": {
+      "x": 110,
+      "y": 34,
+      "w": 265,
+      "h": 290
+    }
+  },
+  "sleepingHitboxFiles": [
+    "claude-sleeping.webp"
+  ],
+  "reactions": {
+    "drag": {
+      "file": "claude-drag.webp"
+    },
+    "clickLeft": {
+      "file": "claude-hop.webp",
+      "duration": 4000
+    },
+    "clickRight": {
+      "file": "claude-giggle.webp",
+      "duration": 4000
+    },
+    "double": {
+      "files": [
+        "claude-pout.webp"
+      ],
+      "duration": 4500
+    },
+    "pout": {
+      "file": "claude-pout.webp",
+      "duration": 4500
+    },
+    "love": {
+      "file": "claude-bloom.webp",
+      "duration": 5000
+    },
+    "shy": {
+      "file": "claude-shy.webp",
+      "duration": 4000
+    },
+    "userTyping": {
+      "file": "claude-typing-along.webp"
+    }
+  },
+  "miniMode": {
+    "supported": false
+  }
+}

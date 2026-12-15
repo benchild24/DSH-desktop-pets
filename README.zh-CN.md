@@ -1,4 +1,49 @@
 <p align="center">
+  <img src="custom/readme-characters.png" width="640" alt="鲸鱼娘、Claude 娘、GPT 龙娘">
+</p>
+
+<h1 align="center">DSH 桌宠 · DSH Desktop Pets</h1>
+
+<p align="center"><b>会跟着你打字、能被甩飞的二次元桌宠，实时感知你的 AI 编程助手在做什么。</b></p>
+
+DSH 桌宠是 [Clawd on Desk](https://github.com/rullerzhou-afk/clawd-on-desk)（作者 rullerzhou-afk）的修改版，代码同样以 AGPL-3.0 开源。它保留了原项目连接 Claude Code、Codex 等 AI 编程工具的全部能力，换上了三位角色和一些新玩法。
+
+### 新增内容
+
+- **三个形象**：鲸鱼娘（默认）、Claude 娘、GPT 龙娘。右键桌宠 →「切换形象」。
+- **跟着你打字**：你在键盘上打字时，她会立刻一起敲键盘；睡着了也会被你的打字声叫醒。只读取「最后一次输入的时间」，从不记录你按了什么键。
+- **甩飞与重力**：普通拖动放下就停在原地；快速甩出去她会旋转飞出、撞墙、落地，摔重了会头晕。
+- **会学习的反应**：根据你的反应（点她、拖走、置之不理）调整之后的待机动作和表情；连戳会生气，常摸会害羞。
+- **萌系点击音效**、右键菜单直接调「大小」。
+
+### 运行（Windows，源码）
+
+```powershell
+git clone <本仓库地址> DSH-desktop-pets
+cd DSH-desktop-pets
+npm install
+npm start
+```
+
+想要桌面快捷方式：运行 `powershell -ExecutionPolicy Bypass -File custom\make-shortcut.ps1`，会生成「DSH 桌宠」，双击即可无窗口启动。
+
+### 素材授权（重要）
+
+程序代码是 AGPL-3.0；**角色美术不在 AGPL 范围内**，统一为 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)：须署名、**不得商用**、改编后以相同协议分享。
+
+| 形象 | 作者与来源 |
+|---|---|
+| 鲸鱼娘（大肥鱼） | 原型「溟月」上善无形；女仆鲸鱼娘造型 ZipZipPipe（B 站）；Q 版设定图来自 [TreapGoGo/deepseek-whale-girl](https://github.com/TreapGoGo/deepseek-whale-girl) |
+| Claude 娘 | 立绘 [CrossPet](https://github.com/lokicorvus/crosspet)；动作 [hunmer/aboutme-pets](https://github.com/hunmer/aboutme-pets) |
+| GPT 龙娘 | 「御姐白龙」ZipZipPipe（B 站）；立绘 CrossPet；动作 hunmer/aboutme-pets |
+
+详细说明见各主题文件夹里的 `LICENSE-assets.md` 和 [NOTICE.md](NOTICE.md)。「Claude」「GPT」「DeepSeek」是各自公司的商标，本项目与 Anthropic、OpenAI、DeepSeek 无关。如果你是原作者并对使用方式有异议，请提 Issue，会第一时间修改或下架。
+
+---
+
+> 以下是原项目 Clawd on Desk 的说明，大部分功能（接入哪些 AI 工具、权限气泡、设置项等）在 DSH 桌宠里同样适用。
+
+<p align="center">
   <img src="assets/icon.png" width="128" alt="Clawd">
 </p>
 

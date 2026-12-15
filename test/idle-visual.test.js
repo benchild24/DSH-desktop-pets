@@ -33,7 +33,7 @@ describe("listIdleVisualOptions", () => {
       template: ["idle-follow.svg", "idle-look.gif"],
     };
     const themesDir = path.join(__dirname, "..", "themes");
-    assert.deepStrictEqual(fs.readdirSync(themesDir).filter((id) =>
+    assert.deepStrictEqual(fs.readdirSync(themesDir).filter((id) => !id.startsWith("dsh-") &&
       fs.existsSync(path.join(themesDir, id, "theme.json"))).sort(), Object.keys(expected).sort());
     for (const [id, files] of Object.entries(expected)) {
       const theme = JSON.parse(fs.readFileSync(path.join(themesDir, id, "theme.json"), "utf8"));

@@ -1,4 +1,39 @@
 <p align="center">
+  <img src="custom/readme-characters.png" width="640" alt="Whale girl, Claude girl, GPT dragon girl">
+</p>
+
+<h1 align="center">DSH Desktop Pets · DSH 桌宠</h1>
+
+<p align="center"><b>Anime desktop pets that type along with you, can be flung across the screen, and react to your AI coding agents in real time.</b></p>
+
+DSH Desktop Pets is a modified version of [Clawd on Desk](https://github.com/rullerzhou-afk/clawd-on-desk) by rullerzhou-afk, also open source under AGPL-3.0. It keeps everything the original does with Claude Code, Codex and other agents, and adds three characters and new interactions. [简体中文说明](README.zh-CN.md)
+
+### What's new
+
+- **Three characters**: whale girl (default), Claude girl, GPT dragon girl. Right-click the pet → Character.
+- **Types along with you**: start typing and she types too, and your typing wakes her up. Only the time of your last input is read, never which keys.
+- **Fling and gravity**: a normal drag leaves her where you drop her; fling her fast and she spins off, bounces off the screen edges and lands (dizzy after a hard landing).
+- **Learns your reactions**: idle animations and click reactions adapt to how you respond; poke her a lot and she pouts.
+- **Cute click sounds**, and size presets in the right-click menu.
+
+### Run from source (Windows)
+
+```powershell
+git clone <this repository> DSH-desktop-pets
+cd DSH-desktop-pets
+npm install
+npm start
+```
+
+### Art license (important)
+
+The code is AGPL-3.0. **The character art is not**: it is [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): attribution required, **non-commercial**, share-alike. Creators and sources are listed in each theme folder's `LICENSE-assets.md` and in [NOTICE.md](NOTICE.md). "Claude", "GPT" and "DeepSeek" are trademarks of their companies; this project is not affiliated with Anthropic, OpenAI or DeepSeek. Creators who object to how their work is used can open an issue to have it changed or removed.
+
+---
+
+> Below is the original Clawd on Desk README. Most of it (supported agents, permission bubbles, settings) applies to DSH Desktop Pets as well.
+
+<p align="center">
   <img src="assets/icon.png" width="128" alt="Clawd">
 </p>
 

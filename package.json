@@ -1,7 +1,7 @@
 {
-  "name": "clawd-on-desk",
+  "name": "dsh-desktop-pets",
   "version": "1.7.0",
-  "description": "A desktop pet that reacts to your Claude Code sessions in real-time.",
+  "description": "DSH Desktop Pets: whale girl, Claude and GPT desktop pets that react to your AI coding sessions.",
   "main": "src/main.js",
   "scripts": {
     "start": "node launch.js",
@@ -91,12 +91,12 @@
   "license": "AGPL-3.0-only",
   "type": "commonjs",
   "build": {
-    "appId": "com.clawd.on-desk",
-    "productName": "Clawd on Desk",
+    "appId": "com.dsh.desktop-pets",
+    "productName": "DSH Desktop Pets",
     "afterPack": "scripts/after-pack-koffi.js",
     "protocols": [
       {
-        "name": "Clawd Import Protocol",
+        "name": "DSH Import Protocol",
         "schemes": [
           "clawd"
         ]

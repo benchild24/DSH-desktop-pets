@@ -253,7 +253,7 @@ function sendPointerBridge(cursor, bounds) {
   const payload = {
     x: raw.x,
     y: raw.y,
-    // Clawd polls the global cursor, so pointer-aware Cloudling idle states
+    // DSH polls the global cursor, so pointer-aware Cloudling idle states
     // should keep following even when the cursor is outside the SVG art rect.
     inside: true,
   };
@@ -491,7 +491,9 @@ function runMainTickOnce() {
         }
         isMouseIdle = true;
         idleLookPlayed = true;
-        const pick = easterEgg || pool[Math.floor(random() * pool.length)];
+        const learned = !easterEgg && ctx.learner ? ctx.learner.pick(pool) : null;
+        const pick = easterEgg || learned || pool[Math.floor(random() * pool.length)];
+        if (!easterEgg && ctx.learner) ctx.learner.notePlayed(pick.svg);
         if (!shouldSuppressPassiveIpc()) ctx.sendToRenderer("eye-move", 0, 0);
         yawnDelayTimer = setTimeout(() => {
           yawnDelayTimer = null;

@@ -103,7 +103,7 @@ describe("menu send-to-display", () => {
     const menu = initMenu(ctx);
 
     menu.buildContextMenu();
-    const disabledMiniItem = ctx.contextMenu.template[0];
+    const disabledMiniItem = ctx.contextMenu.template.find((i) => /Mini Mode/.test(i.label || ""));
     assert.strictEqual(disabledMiniItem.label, "Mini Mode");
     assert.strictEqual(disabledMiniItem.enabled, false);
     disabledMiniItem.click();
@@ -111,7 +111,7 @@ describe("menu send-to-display", () => {
 
     ctx.getMiniMode = () => true;
     menu.buildContextMenu();
-    const exitMiniItem = ctx.contextMenu.template[0];
+    const exitMiniItem = ctx.contextMenu.template.find((i) => /Mini Mode/.test(i.label || ""));
     assert.strictEqual(exitMiniItem.label, "Exit Mini Mode");
     assert.strictEqual(exitMiniItem.enabled, true);
     exitMiniItem.click();

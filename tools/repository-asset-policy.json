@@ -20,8 +20,8 @@
     "legal": "License or distribution notice with permanent retention requirements"
   },
   "thresholds": {
-    "trackedMediaWarningBytes": 41943040,
-    "trackedMediaHardBytes": 46137344,
+    "trackedMediaWarningBytes": 234881024,
+    "trackedMediaHardBytes": 268435456,
     "largeTrackedBinaryMediaBytes": 1048576,
     "duplicatePackagedPayloadWarningBytes": 262144,
     "artifactGrowthWarningBytes": 5242880,
@@ -77,6 +77,13 @@
       "owner": "test-suite",
       "packaged": false,
       "retentionReason": "Deterministic regression fixtures; test count or age is not retirement evidence."
+    },
+    {
+      "pattern": "custom/**",
+      "class": "source-of-truth",
+      "owner": "design-assets",
+      "packaged": false,
+      "retentionReason": "DSH character source art, generator scripts and README preview used to rebuild themes/dsh-*."
     }
   ],
   "entries": [

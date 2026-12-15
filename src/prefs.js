@@ -382,7 +382,7 @@ const SCHEMA = {
   roamConstrainAxis: { type: "boolean", default: false },
   // Gravity: a pet released in mid-air falls to the floor of its display, and
   // Free roam moves sideways only while this is on (src/gravity.js).
-  gravity: { type: "boolean", default: false },
+  gravity: { type: "boolean", default: true },
   // #1252: while no agent is active, occasionally play another animation from
   // the theme's state set (thinking / working / happy / sweeping / …) for a
   // few seconds. Off by default; purely cosmetic and never changes the
@@ -448,7 +448,7 @@ const SCHEMA = {
     normalize: normalizeShortcuts,
   },
   // Theme
-  theme: { type: "string", default: "clawd" },
+  theme: { type: "string", default: "dsh-whale" },
   // Per-theme color filter choice, e.g. { clawd: "matcha", cloudling: "mono" }.
   // Missing entries preserve the theme's native colors. The normalizer also
   // accepts the short-lived pre-detail-view string shape and seeds supported

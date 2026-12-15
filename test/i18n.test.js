@@ -324,7 +324,7 @@ describe("i18n locales", () => {
 
   // #895: the Agents-tab catalog also holds agents the detector never examined —
   // claude-code and codex are skipped outright — so a title that asserts "not
-  // detected" is a claim Clawd cannot make. A user with Codex genuinely
+  // detected" is a claim DSH cannot make. A user with Codex genuinely
   // installed saw it filed under 未检测到 and concluded detection was broken.
   // Asserted against the real bundle: the renderer suite stubs its own inline
   // ClawdSettingsI18n, so a regression here would otherwise stay invisible.
@@ -678,7 +678,7 @@ describe("i18n locales", () => {
       telegramApprovalCompletionOutputDesc: "Envía un mensaje a Telegram cuando termine una tarea. «Incluir respuesta completa» también envía la última respuesta del asistente, que puede contener código, rutas u otra información sensible.",
       telegramApprovalCompletionOutput_off: "Solo aviso",
       telegramApprovalCompletionOutput_full: "Incluir respuesta completa",
-      telegramApprovalCompletionOutputFullConfirm: "Clawd incluirá la respuesta final completa del asistente en las notificaciones de finalización de Telegram. Las respuestas pueden contener código, contenido de archivos, rutas u otra información sensible.",
+      telegramApprovalCompletionOutputFullConfirm: "DSH incluirá la respuesta final completa del asistente en las notificaciones de finalización de Telegram. Las respuestas pueden contener código, contenido de archivos, rutas u otra información sensible.",
       remoteSshTitle: "Hosts SSH",
       remoteSshFieldAutoStartCodex: "Iniciar la supervisión de respaldo de Codex al conectar",
       remoteSshConnectWarnNoDeploy: "Los hooks no están desplegados para este destino. Ejecuta primero Desplegar / Reparar hooks; Conectar permanecerá desactivado hasta que el despliegue esté listo.",

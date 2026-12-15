@@ -15,7 +15,7 @@
 // are adapted from VS Code's chat pet (src/vs/workbench/contrib/chat/browser/widget/
 // chatPetWidget.ts @ 968fb17), Copyright (c) 2015 - present Microsoft
 // Corporation, MIT License (text at the end of this file). Gravity, the peak
-// measurement, the throw response curve and the one-turn spin are Clawd's own.
+// measurement, the throw response curve and the one-turn spin are DSH's own.
 
 const GRAVITY_PX_PER_S2 = 2800;
 const MAX_FALL_SPEED_PX_PER_S = 2400;
@@ -48,7 +48,7 @@ const SPIN_MIN_TURN_MS = 450;
 const SPIN_DONE_AT_LANDING = 0.9;
 // Safety stop: whatever happens in the air, the pet ends on the floor.
 const HARD_STOP_MS = 2 * THROW_MAX_DURATION_MS;
-// Clawd's throw tuning. VS Code averages the last 100 ms and caps at
+// DSH's throw tuning. VS Code averages the last 100 ms and caps at
 // 2400 px/s, which felt weak on a whole screen: here the fastest ~30 ms of
 // the last 120 ms counts (a flick that slows right before the release keeps
 // its force). Measured flicks go from ~700 to over 8000 px/s, so a soft cap
@@ -103,9 +103,9 @@ function measureReleaseVelocity(samples, releaseTime) {
 
 // The throw: under 650 px/s there is none (VS Code's threshold); above it the
 // speed goes through the soft cap, in the direction of the gesture.
-function getThrowVelocity(samples, releaseTime) {
+function getThrowVelocity(samples, releaseTime, minVelocity = THROW_MIN_VELOCITY) {
   const measured = measureReleaseVelocity(samples, releaseTime);
-  if (!measured || measured.speed < THROW_MIN_VELOCITY) return null;
+  if (!measured || measured.speed < minVelocity) return null;
   const speed = THROW_SOFT_MAX_VELOCITY * Math.tanh(measured.speed / THROW_SOFT_MAX_VELOCITY);
   const scale = speed / measured.speed;
   return { x: measured.x * scale, y: measured.y * scale };
@@ -171,6 +171,10 @@ module.exports = function initGravity(ctx, options = {}) {
   const setRotation = options.setRotation || (() => {});
   // Starts from the `gravity` pref; main.js passes later changes to setEnabled.
   let enabled = options.enabled === true;
+  // DSH: throwOnly — a plain drag-and-release leaves the pet where it was put;
+  // only a fast fling (>= throwMinVelocity px/s at the release) makes it fall.
+  const throwOnly = options.throwOnly === true;
+  const throwMinVelocity = Number.isFinite(options.throwMinVelocity) ? options.throwMinVelocity : THROW_MIN_VELOCITY;
   let falling = false;
   let suspended = false;
   let fallTimer = null;
@@ -436,9 +440,10 @@ module.exports = function initGravity(ctx, options = {}) {
         const point = getCursorPoint();
         if (point) samples = [...dragSamples, { x: point.x, y: point.y, t }];
       }
-      velocity = getThrowVelocity(samples, t);
+      velocity = getThrowVelocity(samples, t, throwMinVelocity);
     }
     dragSamples = [];
+    if (throwOnly && !velocity) return false;
     return startFall(onEnd, velocity);
   }
 

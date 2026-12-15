@@ -14,7 +14,7 @@ const isWin = platform === "win32";
 const isLinux = platform === "linux";
 const MENU_FOCUS_WAIT_MS = 200;
 const MENU_OWNER_HIDE_DELAY_MS = 500;
-const TRAY_TOOLTIP = "Clawd Desktop Pet";
+const TRAY_TOOLTIP = "DSH Desktop Pet";
 
 // Login-item / autostart helpers and the openAtLogin write path live in
 // src/login-item.js + main.js's settings-actions effect. menu.js used to
@@ -114,7 +114,7 @@ module.exports = function initMenu(ctx) {
     const message = reason && reason.message
       ? reason.message
       : (typeof reason === "string" ? reason : "Unknown error");
-    console.warn("Clawd: permission automation mode change failed:", message);
+    console.warn("DSH: permission automation mode change failed:", message);
     try {
       return Promise.resolve(ctx.showPermissionAutomationError({
         lang: ctx.lang,
@@ -122,10 +122,10 @@ module.exports = function initMenu(ctx) {
         detail: message,
         dismissLabel: t("dismiss"),
       })).catch((err) => {
-        console.warn("Clawd: permission automation error window failed:", err && err.message);
+        console.warn("DSH: permission automation error window failed:", err && err.message);
       });
     } catch (err) {
-      console.warn("Clawd: permission automation error window failed:", err && err.message);
+      console.warn("DSH: permission automation error window failed:", err && err.message);
       return Promise.resolve();
     }
   }
@@ -626,13 +626,56 @@ module.exports = function initMenu(ctx) {
     if (typeof ctx.startGravityFall === "function") ctx.startGravityFall();
   }
 
+  // DSH: quick character switch (whale girl / Claude / GPT) from the pet menu.
+  function buildCharacterMenuItem() {
+    const characters = typeof ctx.getPetCharacters === "function" ? ctx.getPetCharacters() : [];
+    if (!characters.length) return null;
+    const activeId = ctx.activeThemeId;
+    return {
+      label: t("petCharacter"),
+      submenu: characters.map((c) => ({
+        label: isMac ? c.name : c.name.replace(/&/g, "&&"),
+        type: "radio",
+        checked: c.id === activeId,
+        click: () => { if (c.id !== activeId) ctx.selectPetCharacter(c.id); },
+      })),
+    };
+  }
+
+  // DSH: quick size presets in the pet menu. Values are the Settings slider's
+  // percentages (P:<n> stores n = percent * 0.3); "More sizes…" opens Settings.
+  const DSH_SIZE_PRESETS = [15, 25, 35, 50, 70];
+  function buildSizeMenuItem() {
+    if (typeof ctx.getMiniMode === "function" && ctx.getMiniMode()) return null;
+    const current = ctx.currentSize;
+    return {
+      label: t("petSize"),
+      submenu: [
+        ...DSH_SIZE_PRESETS.map((percent) => {
+          const key = `P:${Math.round(percent * 0.3 * 10) / 10}`;
+          return {
+            label: `${percent}%`,
+            type: "radio",
+            checked: key === current,
+            click: () => { if (key !== ctx.currentSize) resizeWindow(key); },
+          };
+        }),
+        { type: "separator" },
+        { label: t("petSizeMore"), click: () => ctx.openSettingsWindow() },
+      ],
+    };
+  }
+
   function buildContextMenu() {
     // Grouped as state / work / display / app / quit and joined with a single
     // separator between non-empty groups (see joinGroups). This replaced a flat
     // list that wrapped almost every item in its own separator, and it moves the
     // danger auto-approve toggle into the work group instead of leaving it as a
     // prominent top-level entry.
+    const characterItem = buildCharacterMenuItem();
     const stateGroup = [
+      ...(characterItem ? [characterItem] : []),
+      ...[buildSizeMenuItem()].filter(Boolean),
       { ...buildMiniModeMenuItem() },
       {
         label: ctx.doNotDisturb ? t("wake") : t("sleep"),

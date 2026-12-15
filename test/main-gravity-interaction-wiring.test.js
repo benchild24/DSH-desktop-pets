@@ -12,7 +12,10 @@ it("gravity: the pet's drag and click IPC reaches the fall", () => {
   assert.ok(start >= 0, "missing pet interaction IPC registration");
   const options = source.slice(start, source.indexOf("\n  });", start));
   for (const line of [
-    "startGravityFall: (onEnd, intentional) => _gravity.release(onEnd, intentional),",
+    // whale-custom: the fall end is wrapped to notice hard landings.
+    "startGravityFall: (onEnd, intentional) => _gravity.release((landed, landing) => {",
+    "if (typeof onEnd === \"function\") onEnd(landed, landing);",
+    "}, intentional),",
     "beginGravityDrag: () => _gravity.beginDrag(),",
     "recordGravityDragSample: () => _gravity.recordDragSample(),",
     "endGravityPress: () => _gravity.endPress(),",

@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "name": "GPT 龙娘",
+  "author": "ZipZipPipe design, CrossPet (lokicorvus) art, aboutme-pets (hunmer) animation",
+  "version": "1.0.0",
+  "description": "GPT 龙娘. Art CC BY-NC-SA 4.0, non-commercial; see LICENSE-assets.md.",
+  "customization": {
+    "petTint": false
+  },
+  "viewBox": {
+    "x": 0,
+    "y": 0,
+    "width": 480,
+    "height": 360
+  },
+  "layout": {
+    "contentBox": {
+      "x": 112,
+      "y": 22,
+      "width": 255,
+      "height": 315
+    },
+    "centerX": 240,
+    "baselineY": 336,
+    "visibleHeightRatio": 0.6,
+    "baselineBottomRatio": 0.05
+  },
+  "eyeTracking": {
+    "enabled": false,
+    "states": []
+  },
+  "roamFlipAssets": true,
+  "sleepSequence": {
+    "mode": "direct"
+  },
+  "states": {
+    "idle": [
+      "gpt-idle.webp"
+    ],
+    "thinking": [
+      "gpt-thinking.webp"
+    ],
+    "working": [
+      "gpt-working.webp"
+    ],
+    "juggling": [
+      "gpt-juggling.webp"
+    ],
+    "attention": [
+      "gpt-happy.webp"
+    ],
+    "error": [
+      "gpt-error.webp"
+    ],
+    "notification": [
+      "gpt-wave.webp"
+    ],
+    "sweeping": {
+      "fallbackTo": "working"
+    },
+    "carrying": {
+      "fallbackTo": "working"
+    },
+    "sleeping": [
+      "gpt-sleeping.webp"
+    ],
+    "roam": [
+      "gpt-walk.webp"
+    ],
+    "dizzy": [
+      "gpt-dizzy.webp"
+    ]
+  },
+  "workingTiers": [
+    {
+      "minSessions": 3,
+      "file": "gpt-sorting.webp"
+    },
+    {
+      "minSessions": 2,
+      "file": "gpt-busy.webp"
+    },
+    {
+      "minSessions": 1,
+      "file": "gpt-working.webp"
+    }
+  ],
+  "jugglingTiers": [
+    {
+      "minSessions": 2,
+      "file": "gpt-sorting.webp"
+    },
+    {
+      "minSessions": 1,
+      "file": "gpt-juggling.webp"
+    }
+  ],
+  "idleAnimations": [
+    {
+      "file": "gpt-hum.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-lookaround.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-stretch.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-dance.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-yawn.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-cube.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-eat-token.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-cat.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-bubbles.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-bloom.webp",
+      "duration": 9000
+    },
+    {
+      "file": "gpt-startled.webp",
+      "duration": 5000
+    }
+  ],
+  "displayHintMap": {
+    "clawd-working-building.svg": "gpt-sorting.webp",
+    "clawd-working-typing.svg": "gpt-working.webp",
+    "clawd-headphones-groove.svg": "gpt-juggling.webp",
+    "clawd-working-juggling.svg": "gpt-juggling.webp",
+    "clawd-working-conducting.svg": "gpt-sorting.webp",
+    "clawd-working-thinking.svg": "gpt-thinking.webp"
+  },
+  "timings": {
+    "minDisplay": {
+      "attention": 5000,
+      "error": 5000,
+      "notification": 5000,
+      "working": 1000,
+      "thinking": 1000,
+      "dizzy": 3000
+    },
+    "autoReturn": {
+      "attention": 5000,
+      "error": 5000,
+      "notification": 5000,
+      "dizzy": 3000
+    },
+    "mouseIdleTimeout": 20000,
+    "mouseSleepTimeout": 60000
+  },
+  "hitBoxes": {
+    "default": {
+      "x": 112,
+      "y": 22,
+      "w": 255,
+      "h": 315
+    },
+    "sleeping": {
+      "x": 112,
+      "y": 22,
+      "w": 255,
+      "h": 315
+    }
+  },
+  "sleepingHitboxFiles": [
+    "gpt-sleeping.webp"
+  ],
+  "reactions": {
+    "drag": {
+      "file": "gpt-drag.webp"
+    },
+    "clickLeft": {
+      "file": "gpt-hop.webp",
+      "duration": 4000
+    },
+    "clickRight": {
+      "file": "gpt-giggle.webp",
+      "duration": 4000
+    },
+    "double": {
+      "files": [
+        "gpt-pout.webp"
+      ],
+      "duration": 4500
+    },
+    "pout": {
+      "file": "gpt-pout.webp",
+      "duration": 4500
+    },
+    "love": {
+      "file": "gpt-bloom.webp",
+      "duration": 5000
+    },
+    "shy": {
+      "file": "gpt-shy.webp",
+      "duration": 4000
+    },
+    "userTyping": {
+      "file": "gpt-typing-along.webp"
+    }
+  },
+  "miniMode": {
+    "supported": false
+  }
+}

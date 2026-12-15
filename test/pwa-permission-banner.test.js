@@ -405,7 +405,7 @@ describe("PWA permission notifications and access reset", () => {
     await Promise.resolve();
     assert.strictEqual(shown.length, 1);
     assert.strictEqual(shown[0].options.tag, "clawd-perm-opaque-id");
-    assert.strictEqual(shown[0].options.body, "Clawd 有一个待处理的权限请求。");
+    assert.strictEqual(shown[0].options.body, "DSH 有一个待处理的权限请求。");
     assert.ok(!/summary|folder|command/i.test(shown[0].options.body));
 
     notifier.dismissPermission("opaque-id");

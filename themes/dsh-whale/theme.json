@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "name": "鲸鱼娘",
+  "author": "上善无形 (溟月) / ZipZipPipe (maid design); animated by DSH Desktop Pets",
+  "version": "1.1.0",
+  "description": "Chibi DeepSeek whale girl (大肥鱼). Art CC BY-NC-SA 4.0, non-commercial; see LICENSE-assets.md.",
+  "customization": {
+    "petTint": false
+  },
+  "viewBox": {
+    "x": 0,
+    "y": 0,
+    "width": 400,
+    "height": 400
+  },
+  "layout": {
+    "contentBox": {
+      "x": 68,
+      "y": 85,
+      "width": 263,
+      "height": 300
+    },
+    "centerX": 200,
+    "baselineY": 385,
+    "visibleHeightRatio": 0.6,
+    "baselineBottomRatio": 0.05
+  },
+  "eyeTracking": {
+    "enabled": false,
+    "states": []
+  },
+  "roamFlipAssets": true,
+  "sleepSequence": {
+    "mode": "direct"
+  },
+  "states": {
+    "idle": [
+      "whale-idle.webp"
+    ],
+    "thinking": [
+      "whale-thinking.webp"
+    ],
+    "working": [
+      "whale-working.webp"
+    ],
+    "juggling": [
+      "whale-juggling.webp"
+    ],
+    "attention": [
+      "whale-happy.webp"
+    ],
+    "error": [
+      "whale-error.webp"
+    ],
+    "notification": [
+      "whale-notification.webp"
+    ],
+    "sweeping": {
+      "fallbackTo": "working"
+    },
+    "carrying": {
+      "fallbackTo": "working"
+    },
+    "sleeping": [
+      "whale-sleeping.webp"
+    ],
+    "roam": [
+      "whale-walk.webp"
+    ],
+    "dizzy": [
+      "whale-dizzy.webp"
+    ]
+  },
+  "workingTiers": [
+    {
+      "minSessions": 3,
+      "file": "whale-conducting.webp"
+    },
+    {
+      "minSessions": 2,
+      "file": "whale-juggling.webp"
+    },
+    {
+      "minSessions": 1,
+      "file": "whale-working.webp"
+    }
+  ],
+  "jugglingTiers": [
+    {
+      "minSessions": 2,
+      "file": "whale-conducting.webp"
+    },
+    {
+      "minSessions": 1,
+      "file": "whale-juggling.webp"
+    }
+  ],
+  "idleAnimations": [
+    {
+      "file": "whale-idle-hum.webp",
+      "duration": 4000,
+      "mirrorOnRightSide": true
+    },
+    {
+      "file": "whale-dance.webp",
+      "duration": 5300
+    },
+    {
+      "file": "whale-spout.webp",
+      "duration": 2500
+    },
+    {
+      "file": "whale-hearts.webp",
+      "duration": 5000
+    },
+    {
+      "file": "whale-wink.webp",
+      "duration": 2000
+    },
+    {
+      "file": "whale-turnaround.webp",
+      "duration": 3800
+    },
+    {
+      "file": "whale-yawn.webp",
+      "duration": 2500
+    },
+    {
+      "file": "whale-shy.webp",
+      "duration": 5000
+    }
+  ],
+  "displayHintMap": {
+    "clawd-working-building.svg": "whale-conducting.webp",
+    "clawd-working-typing.svg": "whale-working.webp",
+    "clawd-headphones-groove.svg": "whale-juggling.webp",
+    "clawd-working-juggling.svg": "whale-juggling.webp",
+    "clawd-working-conducting.svg": "whale-conducting.webp",
+    "clawd-working-thinking.svg": "whale-thinking.webp"
+  },
+  "timings": {
+    "minDisplay": {
+      "attention": 4000,
+      "error": 4000,
+      "notification": 4000,
+      "working": 1000,
+      "thinking": 1000,
+      "dizzy": 3000
+    },
+    "autoReturn": {
+      "attention": 4000,
+      "error": 4000,
+      "notification": 4000,
+      "dizzy": 3000
+    },
+    "mouseIdleTimeout": 20000,
+    "mouseSleepTimeout": 60000
+  },
+  "hitBoxes": {
+    "default": {
+      "x": 75,
+      "y": 88,
+      "w": 250,
+      "h": 297
+    },
+    "sleeping": {
+      "x": 75,
+      "y": 95,
+      "w": 250,
+      "h": 290
+    }
+  },
+  "sleepingHitboxFiles": [
+    "whale-sleeping.webp"
+  ],
+  "reactions": {
+    "drag": {
+      "file": "whale-drag.webp"
+    },
+    "clickLeft": {
+      "file": "whale-poke.webp",
+      "duration": 2000
+    },
+    "clickRight": {
+      "file": "whale-poke.webp",
+      "duration": 2000
+    },
+    "double": {
+      "files": [
+        "whale-pout.webp"
+      ],
+      "duration": 2500
+    },
+    "pout": {
+      "file": "whale-pout.webp",
+      "duration": 2500
+    },
+    "love": {
+      "file": "whale-hearts.webp",
+      "duration": 2500
+    },
+    "shy": {
+      "file": "whale-shy.webp",
+      "duration": 2500
+    },
+    "userTyping": {
+      "file": "whale-typing-along.webp"
+    }
+  },
+  "miniMode": {
+    "supported": false
+  }
+}

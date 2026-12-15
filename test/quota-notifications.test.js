@@ -90,7 +90,7 @@ test("shutdown settles in-flight sends and releases displayed notifications", as
 });
 test("fixed test notification has no synthetic provider usage", async () => {
   const h = harness(), pending = h.presenter.test();
-  assert.equal(h.notifications[0].options.title, "Clawd 通知测试");
+  assert.equal(h.notifications[0].options.title, "DSH 通知测试");
   assert.ok(!h.notifications[0].options.body.includes("9%"));
   h.notifications[0].emit("show"); assert.equal(await pending, true); h.presenter.dispose();
 });

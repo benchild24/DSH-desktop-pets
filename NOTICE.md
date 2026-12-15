@@ -1,3 +1,46 @@
+# DSH Desktop Pets — modification notice
+
+DSH Desktop Pets is a modified version of **Clawd on Desk** by rullerzhou-afk
+(https://github.com/rullerzhou-afk/clawd-on-desk), forked from its `main` branch
+at commit 211aebb and changed from 2026-12-14 on. Like the original, the program
+code is licensed under **AGPL-3.0-only** (see `LICENSE`).
+
+Main changes:
+
+- Renamed to DSH Desktop Pets: product name and user-facing text, app icon,
+  data folder (`DSH-desktop-pets`, migrated from Clawd on Desk on first start).
+- Three character themes (`themes/dsh-whale`, `themes/dsh-claude`, `themes/dsh-gpt`)
+  and a character switcher in the pet's right-click menu.
+- Type-along: the pet types while you type (`src/user-typing.js`; reads only
+  the time of the last input, never which keys).
+- Reaction learning: Thompson-sampling choice of idle animations and click
+  reactions from how you respond (`src/reaction-learner.js`).
+- Gravity changes: a slow drag no longer drops the pet, only a fast fling.
+- Click sounds, size presets in the right-click menu.
+
+## Art in DSH Desktop Pets
+
+The character art is **not** covered by the AGPL. Each theme folder has a
+`LICENSE-assets.md` with the creators and the license:
+
+| Character | Creators | License |
+|---|---|---|
+| 鲸鱼娘 (`themes/dsh-whale`, app icon) | 「溟月」 by 上善无形; maid whale design by ZipZipPipe; chibi sheet via TreapGoGo/deepseek-whale-girl | CC BY-NC-SA 4.0 |
+| Claude 娘 (`themes/dsh-claude`) | CrossPet (lokicorvus/crosspet) art; animation by hunmer/aboutme-pets | CC BY-NC-SA 4.0 |
+| GPT 龙娘 (`themes/dsh-gpt`) | 「御姐白龙」 by ZipZipPipe; CrossPet art; animation by hunmer/aboutme-pets | CC BY-NC-SA 4.0 |
+
+Non-commercial use only. "Claude", "GPT" and "DeepSeek" are trademarks of their
+companies; this project is not affiliated with Anthropic, OpenAI or DeepSeek.
+Creators who object to how their work is used here can open an issue to have it
+changed or removed.
+
+The click sounds `assets/sounds/dsh-poke-*.wav` are synthesized by
+`custom/dsh-sounds/make-sounds.py` and dedicated to the public domain (CC0-1.0).
+
+The original Clawd artwork in `assets/` keeps its own terms (`assets/LICENSE`).
+
+---
+
 # Notices
 
 This project includes third-party materials.

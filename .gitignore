@@ -213,3 +213,7 @@ Microsoft/
 
 # Emoji export scratch
 clawd-emoji-final/
+
+# DSH local build outputs
+custom/whale-theme/out/
+custom/**/*.log

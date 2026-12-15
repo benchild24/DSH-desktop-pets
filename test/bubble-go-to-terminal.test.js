@@ -737,7 +737,7 @@ it("kiro-desktop: long compact questions and read-only instructions stay visible
   compact.scrollHeight = 400;
   harness.flushAnimationFrames();
   assert.match(compact.textContent, new RegExp(question));
-  assert.match(compact.textContent, /Confirm in Kiro. Clawd leaves the decision to you./);
+  assert.match(compact.textContent, /Confirm in Kiro. DSH leaves the decision to you./);
   assert.strictEqual(harness.element("card").classList.contains("kiro-desktop-reminder"), true);
   assert.strictEqual(harness.element("card").classList.contains("expanded"), false);
   assert.strictEqual(harness.element("btnExpand").classList.contains("visible"), false);
